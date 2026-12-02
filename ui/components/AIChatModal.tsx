@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import Image from "next/image";
+import Link from "next/link";
 import { 
   SendHorizonal, 
   Sparkles, 
@@ -27,7 +28,7 @@ export default function AIChatModal() {
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const { messages, sendMessage, status, setMessages } = useChat({
+  const { messages, sendMessage, regenerate, status, setMessages } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
 
@@ -271,6 +272,24 @@ export default function AIChatModal() {
                   </div>
                 )}
                 
+                {status === "error" && (
+                  <div role="alert" className="rounded-xl border border-white/10 bg-[#111111] p-4 text-sm text-zinc-300">
+                    <p>The assistant couldn&apos;t finish its reply. Try again or contact our team.</p>
+                    <div className="mt-3 flex flex-wrap items-center gap-4">
+                      <button
+                        type="button"
+                        onClick={() => void regenerate()}
+                        className="rounded-md border border-[#D4AF37]/40 px-3 py-1.5 font-semibold text-[#D4AF37] hover:bg-[#D4AF37]/10"
+                      >
+                        Retry
+                      </button>
+                      <Link href="/contact" onClick={() => setIsOpen(false)} className="underline underline-offset-4 hover:text-white">
+                        Contact our team
+                      </Link>
+                    </div>
+                  </div>
+                )}
+
                 <div ref={scrollRef} className="h-px w-full shrink-0" />
               </div>
 

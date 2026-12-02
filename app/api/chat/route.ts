@@ -1,28 +1,34 @@
 import { createGroq } from "@ai-sdk/groq";
 import {
+  APICallError,
   convertToModelMessages,
-  createUIMessageStreamResponse,
+  safeValidateUIMessages,
   streamText,
-  toUIMessageStream,
-  type UIMessage,
 } from "ai";
 
 export const runtime = "edge";
 export const maxDuration = 30;
 
+const chatUnavailable = "The assistant couldn't reply. Please try again shortly.";
+
 export async function POST(req: Request) {
   try {
-    const { messages }: { messages: UIMessage[] } = await req.json();
-    const apiKey = process.env.GROQ_API_KEY;
+    const body = await req.json().catch(() => null);
+    const validated = await safeValidateUIMessages({ messages: body?.messages });
+    const latestMessage = validated.success ? validated.data.at(-1) : undefined;
+    if (
+      !validated.success ||
+      validated.data.some((message) => message.role === "system") ||
+      latestMessage?.role !== "user" ||
+      !latestMessage.parts.some((part) => part.type === "text" && part.text.trim())
+    ) {
+      return Response.json({ error: "A chat message is required." }, { status: 400 });
+    }
 
+    const apiKey = process.env.GROQ_API_KEY?.trim();
     if (!apiKey) {
-      return new Response(
-        JSON.stringify({ error: "Missing GROQ_API_KEY environment variable." }),
-        {
-          status: 500,
-          headers: { "content-type": "application/json" },
-        },
-      );
+      console.error("Chat is unavailable: GROQ_API_KEY is missing.");
+      return Response.json({ error: chatUnavailable }, { status: 503 });
     }
 
     const groq = createGroq({ apiKey });
@@ -107,25 +113,25 @@ OFF-TOPIC QUESTIONS
 - Do not provide general legal, tax, immigration, investment, medical, or financial advice.`;
 
     const result = streamText({
-      model: groq("llama-3.3-70b-versatile"),
+      model: groq("openai/gpt-oss-120b"),
       system: systemPrompt,
-      messages: await convertToModelMessages(messages),
+      messages: await convertToModelMessages(validated.data),
       temperature: 0.5,
+      providerOptions: { groq: { reasoningEffort: "low" } },
+      onError: ({ error }) => {
+        console.error("Groq chat stream failed", {
+          name: error instanceof Error ? error.name : "UnknownError",
+          status: APICallError.isInstance(error) ? error.statusCode : undefined,
+        });
+      },
     });
 
-    return createUIMessageStreamResponse({
-      stream: toUIMessageStream({ stream: result.stream }),
+    return result.toUIMessageStreamResponse({
+      sendReasoning: false,
+      onError: () => chatUnavailable,
     });
   } catch (error) {
-    console.error("Chat API error:", error);
-    return new Response(
-      JSON.stringify({
-        error: "Unable to process your request at the moment.",
-      }),
-      {
-        status: 500,
-        headers: { "content-type": "application/json" },
-      },
-    );
+    console.error("Chat API error", error instanceof Error ? error.name : "UnknownError");
+    return Response.json({ error: chatUnavailable }, { status: 500 });
   }
 }
