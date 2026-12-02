@@ -197,10 +197,10 @@ export default function CorporateFooter() {
           <div className="flex items-center gap-6">
             
             {/* Legal Links */}
-            <div className="hidden sm:flex items-center gap-4 text-[10px] font-bold tracking-widest uppercase text-zinc-500">
-              <Link href="#" className="hover:text-[#D4AF37] transition-colors duration-300">Privacy Policy</Link>
-              <span className="w-1 h-1 rounded-full bg-zinc-700" />
-              <Link href="#" className="hover:text-[#D4AF37] transition-colors duration-300">Terms of Use</Link>
+            <div className="flex items-center gap-4 text-[10px] font-bold tracking-widest uppercase text-zinc-400">
+              <Link href="/privacy-policy" className="inline-flex min-h-11 items-center hover:text-[#D4AF37] transition-colors duration-300">Privacy Policy</Link>
+              <span className="hidden sm:block w-1 h-1 rounded-full bg-zinc-700" />
+              <Link href="#" className="hidden sm:inline hover:text-[#D4AF37] transition-colors duration-300">Terms of Use</Link>
             </div>
 
             {/* Back to Top Button */}
