@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import FillingStationContent from './FillingStationContent';
+import FuelPriceBoard from './FuelPriceBoard';
 
 export const metadata: Metadata = {
   title: 'Areeb Areel Filling Station | Fuel, Mart, Food & Auto Care',
@@ -31,5 +32,5 @@ export const metadata: Metadata = {
 };
 
 export default function FillingStationPage() {
-  return <FillingStationContent />;
+  return <FillingStationContent fuelPrices={<FuelPriceBoard />} />;
 }
