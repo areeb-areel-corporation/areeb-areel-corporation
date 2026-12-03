@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarDays, Droplets, Fuel } from "lucide-react";
+import { CalendarDays, Droplets, Fuel } from "lucide-react";
 import { connection } from "next/server";
 import { z } from "zod";
 
@@ -80,6 +80,9 @@ export default async function FuelPriceBoard() {
   const now = new Date();
   const today = dateKeyFormatter.format(now);
   const rates = await getRates(today);
+  const noticeCredit = rates?.isSnapshot
+    ? "OGRA price notice"
+    : "ek litre (eklitre.pk), from OGRA and PSO notifications. CC BY 4.0. Rates adjusted for display.";
 
   return (
     <section aria-labelledby="fuel-prices-heading" className="space-y-4 pt-4">
@@ -133,25 +136,22 @@ export default async function FuelPriceBoard() {
         })}
       </dl>
 
-      <div className="space-y-1.5 text-xs leading-relaxed text-zinc-400">
-        {rates && (
-          <p className="font-medium text-zinc-300">
-            {rates.isSnapshot ? "Feed unavailable. Reference rates effective " : "Notice effective "}
+      {rates && (
+        <p className="text-xs font-medium leading-relaxed text-zinc-300">
+          {rates.isSnapshot ? "Feed unavailable. Reference rates effective " : "Notice effective "}
+          <a
+            href={rates.sourceUrl}
+            title={noticeCredit}
+            className="underline decoration-dotted underline-offset-4 hover:text-[#E4C96A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4AF37]"
+          >
             <time dateTime={rates.effectiveDate}>
               {dateFormatter.format(new Date(`${rates.effectiveDate}T00:00:00+05:00`))}
             </time>
-            .
-          </p>
-        )}
-        <p>Displayed prices include Rs {priceFormatter.format(priceAdjustment)} per litre added to the OGRA ex-depot rates.</p>
-        <a
-          href={rates?.sourceUrl ?? "https://eklitre.pk/data/"}
-          className="inline-flex items-center gap-1 text-[#E4C96A] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4AF37]"
-        >
-          {rates?.isSnapshot ? "OGRA price notice" : "ek litre, from OGRA and PSO notifications"}
-          <ArrowUpRight aria-hidden="true" className="size-3 shrink-0" />
-        </a>
-      </div>
+            <span className="sr-only"> ({noticeCredit})</span>
+          </a>
+          .
+        </p>
+      )}
     </section>
   );
 }
