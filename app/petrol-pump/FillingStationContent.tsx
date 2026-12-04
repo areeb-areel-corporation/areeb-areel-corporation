@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -98,7 +98,7 @@ const MiniSlider = ({ images }: { images: string[] }) => {
   );
 };
 
-export default function FillingStationPage({ fuelPrices }: { fuelPrices: ReactNode }) {
+export default function FillingStationPage() {
   const [heroIndex, setHeroIndex] = useState(0);
 
   // 1. Hero Auto-Slider Timer
@@ -231,7 +231,7 @@ export default function FillingStationPage({ fuelPrices }: { fuelPrices: ReactNo
       {/* Main Content Wrapper - Standardized to max-w-[1600px] px-6 md:px-10 to match Location section */}
       <div className="max-w-[1600px] mx-auto px-6 md:px-10 space-y-32 lg:space-y-48 mt-24">
         {/* --- 1. FILLING STATION & PRICES --- */}
-        <section id="station" className="scroll-mt-32 xl:pr-16 2xl:pr-12">
+        <section id="station" className="scroll-mt-32">
           <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
             <motion.div
               initial="hidden"
@@ -263,10 +263,28 @@ export default function FillingStationPage({ fuelPrices }: { fuelPrices: ReactNo
                 </span>
               </h2>
               <p className="text-zinc-400 text-lg leading-relaxed">
-                Refuel with petrol or high-speed diesel. Our team focuses on calibrated dispensing, responsible handling and efficient service.
+                Our fuel operations are focused on calibrated dispensing, responsible handling, efficient service and a cleaner customer experience. Fuel quality and quantity claims should be supported by operational controls, inspection records and applicable regulatory standards.
               </p>
 
-              {fuelPrices}
+              <ul className="space-y-4 pt-6">
+                {[
+                  "Premium-quality fuel for better engine performance and smoother journeys.",
+                  "Clean, safe, and customer-friendly filling station with reliable 24/7 service.",
+                  "Complete convenience under one roof with grocery store, ATM, restrooms, and food outlets.",
+                ].map((item, i) => (
+                  <li
+                    key={i}
+                    className="flex items-center gap-4 group p-4 rounded-xl border border-white/5 bg-[#111] hover:border-[#D4AF37] hover:bg-[#1a1a1a] transition-all duration-500"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-[#D4AF37]/10 flex items-center justify-center shrink-0 group-hover:bg-[#D4AF37] transition-colors duration-500">
+                      <CheckCircle2 className="w-4 h-4 text-[#D4AF37] group-hover:text-black transition-colors" />
+                    </div>
+                    <span className="text-sm font-bold text-zinc-300 group-hover:text-white transition-colors">
+                      {item}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </motion.div>
           </div>
         </section>
